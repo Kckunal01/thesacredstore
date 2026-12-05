@@ -7,6 +7,8 @@ import Container from '../components/ui/Container';
 import Section from '../components/ui/Section';
 import { Trash2, Edit, Plus, Image as ImageIcon, Search, ChevronDown, Check, X, ArrowUpCircle, ArrowDownCircle, AlertCircle, ShoppingBag, Truck, CheckCircle2, RotateCcw, Clock, MoreVertical, SearchIcon, Tag, LayoutDashboard, Package, ShoppingCart, Menu, Sparkles, Home, LogOut, Filter } from 'lucide-react';
 import { getTaxonomyFlatList } from '../data/taxonomy';
+import Seo from '../components/Seo';
+import { BRAND_NAME } from '../config';
 
 const Admin = () => {
   // Auth states
@@ -814,17 +816,22 @@ const Admin = () => {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen bg-[#FEFBF1] flex items-center justify-center">
-        <div className="text-center font-display text-accent tracking-widest text-lg animate-pulse">
-          Checking authentication...
+      <>
+        <Seo title={`Admin | ${BRAND_NAME}`} robots="noindex, nofollow" />
+        <div className="min-h-screen bg-[#FEFBF1] flex items-center justify-center">
+          <div className="text-center font-display text-accent tracking-widest text-lg animate-pulse">
+            Checking authentication...
+          </div>
         </div>
-      </div>
+      </>
     );
   }
 
   if (!session || !isAdmin) {
     return (
-      <Section className="min-h-screen bg-[#FEFBF1] pt-32 flex items-center justify-center">
+      <>
+        <Seo title={`Admin Login | ${BRAND_NAME}`} robots="noindex, nofollow" />
+        <Section className="min-h-screen bg-[#FEFBF1] pt-32 flex items-center justify-center">
         <Container className="max-w-md bg-white border border-border p-8 rounded-sm shadow-sm">
           <div className="text-center mb-8">
             <span className="text-[10px] uppercase tracking-[0.3em] text-[#000000] font-bold block mb-2">Internal Portal</span>
@@ -879,6 +886,7 @@ const Admin = () => {
           )}
         </Container>
       </Section>
+      </>
     );
   }
 
@@ -887,7 +895,9 @@ const Admin = () => {
   const lowStockProds = adminProducts.filter(p => p.category !== 'Bundles' && p.stock <= 2).length;
 
   return (
-    <Section className="bg-[#FEFBF1] min-h-screen pt-24 pb-12 relative">
+    <>
+      <Seo title={`Founder Operations | ${BRAND_NAME}`} robots="noindex, nofollow" />
+      <Section className="bg-[#FEFBF1] min-h-screen pt-24 pb-12 relative">
       {toast.message && (
         <div className={`fixed top-24 right-6 z-50 px-6 py-3 border text-xs font-semibold uppercase tracking-wider shadow-lg transition-all duration-300 ${
           toast.type === 'error' ? 'bg-rose-50 border-rose-200 text-rose-700' :
@@ -2044,6 +2054,7 @@ const Admin = () => {
         </div>
       )}
     </Section>
+    </>
   );
 };
 

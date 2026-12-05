@@ -1,8 +1,10 @@
 User-agent: *
 Allow: /
 Disallow: /admin
+Disallow: /admin/
 Disallow: /cart
 Disallow: /checkout
-Disallow: /api
+Disallow: /track-order
+Disallow: /api/
 
-Sitemap: https://thesacredstore.co.in/sitemap.xml
+Sitemap: https://www.thesacredstore.co.in/sitemap.xml

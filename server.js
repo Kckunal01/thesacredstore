@@ -13,15 +13,18 @@ app.use(express.json());
 const apiDir = path.join(__dirname, 'api');
 
 readdirSync(apiDir).forEach((file) => {
-  if (file.endsWith('.js')) {
-    const routeName = file.replace('.js', '').replace('_', '-'); // simple mapping
+  if (file.endsWith('.js') && !file.startsWith('_')) {
+    const routeName = file.replace('.js', '').replace('_', '-');
     const handlerPath = path.join(apiDir, file);
-    // Dynamically import the handler
     const moduleUrl = pathToFileURL(handlerPath).href;
     import(moduleUrl).then((mod) => {
       const handler = mod.default;
       if (typeof handler === 'function') {
         app.all(`/api/${routeName}`, handler);
+        if (routeName === 'sitemap') {
+          app.get('/sitemap.xml', handler);
+          console.log('Mounted /sitemap.xml -> /api/sitemap');
+        }
         console.log(`Mounted /api/${routeName}`);
       }
     }).catch((e) => {
@@ -33,6 +36,5 @@ readdirSync(apiDir).forEach((file) => {
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`API server listening on http://localhost:${PORT}`);
-  // Keep process alive to prevent premature exit
   setInterval(() => {}, 1 << 30);
 });

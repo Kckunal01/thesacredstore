@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { getSmartRecommendations } from '../lib/recommendations';
-import { resolveProductImage } from '../utils/productImageResolver';
+import { resolveProductImage, getResponsiveImageProps } from '../utils/productImageResolver';
 
 const ProductRecommendations = ({ currentProduct, products }) => {
   const recommendations = useMemo(() => {
@@ -31,7 +31,8 @@ const ProductRecommendations = ({ currentProduct, products }) => {
               <div className="relative w-full aspect-[4/5] overflow-hidden bg-[#FEFBF1] mb-5 rounded-sm">
                 {mainImage ? (
                   <img
-                    src={mainImage}
+                    {...getResponsiveImageProps(mainImage)}
+                    sizes="(max-width: 768px) 260px, 230px"
                     alt={product.name}
                     loading="lazy"
                     decoding="async"

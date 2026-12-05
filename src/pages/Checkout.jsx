@@ -11,6 +11,8 @@ import ProductCard from '../components/ui/ProductCard';
 import { getProductStockMap } from '../lib/supabaseProducts';
 import { resolveProductImage } from '../utils/productImageResolver';
 import { trackPurchase, trackAddToCart } from '../utils/metaPixel';
+import Seo from '../components/Seo';
+import { BRAND_NAME } from '../config';
 
 const loadRazorpayScript = () =>
   new Promise((resolve) => {
@@ -262,6 +264,11 @@ const Checkout = () => {
 
   return (
     <>
+      <Seo
+        title={`Checkout | ${BRAND_NAME}`}
+        description="Complete your order at The Sacred Store."
+        robots="noindex, nofollow"
+      />
       {step === 3 ? (
         <Section className="min-h-[80vh] flex items-center justify-center bg-background pt-32">
           <Container className="text-center max-w-lg">

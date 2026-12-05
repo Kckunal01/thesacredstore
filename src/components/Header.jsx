@@ -5,6 +5,7 @@ import { CartContext } from '../context/CartContext';
 import { ProductsContext } from '../context/ProductsContext';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CANONICAL_TAXONOMY } from '../data/taxonomy';
+import { resolveProductImage, getResponsiveImageProps } from '../utils/productImageResolver';
 
 const Header = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -85,7 +86,7 @@ const Header = () => {
           <Link to="/" className="flex items-center justify-center">
             <picture>
               <source srcSet="/assets/images/Logo-Nav.webp" type="image/webp" />
-              <img src="/assets/images/Logo-Nav.png" alt="The Sacred Store" className="h-10 w-auto object-contain" />
+              <img src="/assets/images/Logo-Nav.png" alt="The Sacred Store" width="40" height="40" className="h-10 w-auto object-contain" />
             </picture>
           </Link>
 
@@ -119,7 +120,7 @@ const Header = () => {
           <Link to="/" className="flex items-center">
             <picture>
               <source srcSet="/assets/images/Logo-Nav.webp" type="image/webp" />
-              <img src="/assets/images/Logo-Nav.png" alt="The Sacred Store" className="h-12 w-auto object-contain" />
+              <img src="/assets/images/Logo-Nav.png" alt="The Sacred Store" width="48" height="48" className="h-12 w-auto object-contain" />
             </picture>
           </Link>
 
@@ -310,27 +311,47 @@ const Header = () => {
                   <div className="absolute left-0 right-0 top-full mt-3 bg-background border border-border rounded-2xl shadow-2xl overflow-hidden z-[200] max-h-[480px] overflow-y-auto">
                     {(() => {
                       const q = searchQuery.toLowerCase().trim();
-                      const matches = (products || []).filter(p => {
+                      const activePool = (products || []).filter(p => p && p.active !== false && p.id && p.name);
+                      const matches = activePool.filter(p => {
                         const name = (p.name || '').toLowerCase();
                         const cat = (p.category || '').toLowerCase();
                         const desc = (p.description || '').toLowerCase();
-                        return name.includes(q) || cat.includes(q) || desc.includes(q);
+                        const effect = (p.effect || '').toLowerCase();
+                        const intentions = (p.intentions || '').toLowerCase();
+                        const chakra = (p.chakra || '').toLowerCase();
+                        return (
+                          name.includes(q) ||
+                          cat.includes(q) ||
+                          desc.includes(q) ||
+                          effect.includes(q) ||
+                          intentions.includes(q) ||
+                          chakra.includes(q)
+                        );
                       }).slice(0, 6);
 
-                      const displayList = matches.length > 0
+                      const hasExact = matches.length > 0;
+                      const fallbackPool = activePool.filter(p => p.is_festive_offer || p.is_new_arrival || p.is_gift_shop);
+                      const displayList = hasExact
                         ? matches
-                        : ((products || []).filter(p => p.is_festive_offer || p.is_new_arrival || p.is_gift_shop).slice(0, 5).length > 0
-                            ? (products || []).filter(p => p.is_festive_offer || p.is_new_arrival || p.is_gift_shop).slice(0, 5)
-                            : (products || []).slice(0, 5));
+                        : (fallbackPool.length > 0 ? fallbackPool.slice(0, 5) : activePool.slice(0, 5));
 
                       return (
                         <div className="divide-y divide-border/60">
+                          {!hasExact && (
+                            <div className="px-4 py-2 text-[11px] uppercase tracking-wider text-muted bg-surface/60 font-semibold">
+                              No exact matches for &ldquo;{searchQuery.trim()}&rdquo; — Popular picks
+                            </div>
+                          )}
                           {displayList.map(product => {
-                            const img = product.image_url || product.imageUrl || (product.images && product.images[0]) || '/assets/images/placeholder.png';
+                            const img = resolveProductImage(product);
+                            const imgProps = getResponsiveImageProps(img);
+                            const targetPath = product.category === 'Bundles'
+                              ? `/bundles/${product.slug || product.id}`
+                              : `/product/${product.slug || product.id}`;
                             return (
                               <Link
                                 key={product.id}
-                                to={`/product/${product.slug || product.id}`}
+                                to={targetPath}
                                 onClick={() => {
                                   setIsSearchOpen(false);
                                   setSearchQuery('');
@@ -338,7 +359,12 @@ const Header = () => {
                                 className="flex items-center gap-4 p-4 hover:bg-surface/80 transition-all duration-200 group"
                               >
                                 <img
-                                  src={img}
+                                  {...imgProps}
+                                  sizes="56px"
+                                  width="56"
+                                  height="56"
+                                  loading="lazy"
+                                  decoding="async"
                                   alt={product.name}
                                   className="w-14 h-14 object-cover rounded-xl border border-border/80 flex-shrink-0 shadow-xs group-hover:scale-105 transition-transform"
                                 />

@@ -5,6 +5,26 @@ import BundleCard from '../components/ui/BundleCard';
 import BundleBuilder from '../components/ui/BundleBuilder';
 import Container from '../components/ui/Container';
 import Section from '../components/ui/Section';
+import Seo from '../components/Seo';
+import { getPageSEO } from '../seo/seoHelpers';
+import { SITE_URL, BRAND_NAME } from '../config';
+
+const bundlesSEO = getPageSEO({
+  title: `Curated Crystal Bundles & Gift Sets | ${BRAND_NAME}`,
+  description:
+    'Explore thoughtfully paired crystal bundles and build your own custom spiritual gift set with progressive bundle savings at The Sacred Store.',
+  slug: '/bundles',
+  jsonLd: [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+        { '@type': 'ListItem', position: 2, name: 'Curated Bundles', item: `${SITE_URL}/bundles` },
+      ],
+    },
+  ],
+});
 
 const Bundles = () => {
   const { products } = useContext(ProductsContext);
@@ -14,7 +34,9 @@ const Bundles = () => {
   }, [products]);
 
   return (
-    <div className="w-full bg-background min-h-screen py-12 pt-32">
+    <>
+      <Seo {...bundlesSEO} />
+      <div className="w-full bg-background min-h-screen py-12 pt-32">
       <Container>
         {/* Header styling matching standard collections */}
         <div className="text-center max-w-2xl mx-auto mb-16">
@@ -61,6 +83,7 @@ const Bundles = () => {
         </Section>
       </Container>
     </div>
+    </>
   );
 };
 

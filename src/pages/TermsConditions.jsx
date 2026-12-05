@@ -1,9 +1,20 @@
 import React from 'react';
 import Container from '../components/ui/Container';
+import Seo from '../components/Seo';
+import { getPageSEO } from '../seo/seoHelpers';
+import { BRAND_NAME } from '../config';
+
+const termsSEO = getPageSEO({
+  title: `Terms & Conditions | ${BRAND_NAME}`,
+  description: 'Review the Terms and Conditions for purchasing crystals, spiritual jewellery, and consultation services from The Sacred Store.',
+  slug: '/terms-conditions',
+});
 
 const TermsConditions = () => {
   return (
-    <div className="bg-background min-h-screen pt-32 pb-24 border-b border-border">
+    <>
+      <Seo {...termsSEO} />
+      <div className="bg-background min-h-screen pt-32 pb-24 border-b border-border">
       <Container className="max-w-3xl mx-auto">
         <h1 className="text-4xl md:text-5xl font-display text-primary mb-6">
           <span className="half-gold">Terms & Conditions</span>
@@ -33,6 +44,7 @@ const TermsConditions = () => {
         </div>
       </Container>
     </div>
+    </>
   );
 };
 

@@ -1,9 +1,20 @@
 import React from 'react';
 import Container from '../components/ui/Container';
+import Seo from '../components/Seo';
+import { getPageSEO } from '../seo/seoHelpers';
+import { BRAND_NAME } from '../config';
+
+const privacySEO = getPageSEO({
+  title: `Privacy Policy | ${BRAND_NAME}`,
+  description: 'Read how The Sacred Store collects, uses, and protects your personal information when shopping or booking consultations.',
+  slug: '/privacy-policy',
+});
 
 const PrivacyPolicy = () => {
   return (
-    <div className="bg-background min-h-screen pt-32 pb-24 border-b border-border">
+    <>
+      <Seo {...privacySEO} />
+      <div className="bg-background min-h-screen pt-32 pb-24 border-b border-border">
       <Container className="max-w-3xl mx-auto">
         <h1 className="text-4xl md:text-5xl font-display text-primary mb-6">
           <span className="half-gold">Privacy Policy</span>
@@ -57,6 +68,7 @@ const PrivacyPolicy = () => {
         </div>
       </Container>
     </div>
+    </>
   );
 };
 

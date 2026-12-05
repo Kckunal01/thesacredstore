@@ -4,22 +4,31 @@ import { motion, AnimatePresence } from 'framer-motion';
 const slides = [
   {
     id: 0,
-    desktop: '/assets/images/Carousel/Desktop/carosuel 0.png',
-    mobile: '/assets/images/Carousel/Mobile/Carosuel 0.png',
+    desktopWebp: '/assets/images/Carousel/Desktop/carosuel 0.webp',
+    desktopFallback: '/assets/images/Carousel/Desktop/carosuel 0.png',
+    mobileWebp: '/assets/images/Carousel/Mobile/Carosuel 0.webp',
+    mobileFallback: '/assets/images/Carousel/Mobile/Carosuel 0.png',
+    alt: 'The Sacred Store — Curated Crystals, Spiritual Jewellery & Meaningful Gifts',
     objectPositionDesktop: 'center',
     objectPositionMobile: 'center 15%',
   },
   {
     id: 1,
-    desktop: '/assets/images/Carousel/Desktop/carousel 1.png',
-    mobile: '/assets/images/Carousel/Mobile/Carosuel 1.png',
+    desktopWebp: '/assets/images/Carousel/Desktop/carousel 1.webp',
+    desktopFallback: '/assets/images/Carousel/Desktop/carousel 1.png',
+    mobileWebp: '/assets/images/Carousel/Mobile/Carosuel 1.webp',
+    mobileFallback: '/assets/images/Carousel/Mobile/Carosuel 1.png',
+    alt: 'Handpicked Natural Gemstones & Crystal Bracelets — The Sacred Store',
     objectPositionDesktop: 'center',
     objectPositionMobile: 'center 15%',
   },
   {
     id: 2,
-    desktop: '/assets/images/Carousel/Desktop/carosuel 2.png',
-    mobile: '/assets/images/Carousel/Mobile/Carosuel 2.png',
+    desktopWebp: '/assets/images/Carousel/Desktop/carosuel 2.webp',
+    desktopFallback: '/assets/images/Carousel/Desktop/carosuel 2.png',
+    mobileWebp: '/assets/images/Carousel/Mobile/Carosuel 2.webp',
+    mobileFallback: '/assets/images/Carousel/Mobile/Carosuel 2.png',
+    alt: 'Sacred Space Decor, Crystal Trees & Gift Sets — The Sacred Store',
     objectPositionDesktop: 'center',
     objectPositionMobile: 'center 15%',
   },
@@ -79,23 +88,38 @@ const HeroCarousel = () => {
     >
       {/* Slide */}
       <div className="relative w-full h-[30dvh] sm:h-[40dvh] md:h-[48dvh] lg:h-[52dvh]">
-        <AnimatePresence mode="wait">
+        <AnimatePresence initial={false} mode="wait">
           <motion.div
             key={slide.id}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.6, ease: 'easeInOut' }}
+            transition={{ duration: 0.5, ease: 'easeInOut' }}
             className="absolute inset-0 w-full h-full"
           >
             <picture className="w-full h-full block">
-              <source media="(max-width: 767px)" srcSet={encodeURI(slide.mobile)} />
+              <source
+                media="(max-width: 767px)"
+                srcSet={encodeURI(slide.mobileWebp)}
+                type="image/webp"
+              />
+              <source
+                media="(max-width: 767px)"
+                srcSet={encodeURI(slide.mobileFallback)}
+              />
+              <source
+                media="(min-width: 768px)"
+                srcSet={encodeURI(slide.desktopWebp)}
+                type="image/webp"
+              />
               <img
-                src={encodeURI(slide.desktop)}
-                alt=""
+                src={encodeURI(slide.desktopFallback)}
+                alt={slide.alt}
+                width="1440"
+                height="720"
                 loading="eager"
                 fetchpriority={currentIndex === 0 ? 'high' : 'auto'}
-                decoding="async"
+                decoding={currentIndex === 0 ? 'sync' : 'async'}
                 className="w-full h-full object-cover"
                 style={{
                   objectPosition: isMobile ? slide.objectPositionMobile : slide.objectPositionDesktop,

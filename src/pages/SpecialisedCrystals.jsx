@@ -3,6 +3,10 @@ import Container from '../components/ui/Container';
 import Section from '../components/ui/Section';
 import ProductCard from '../components/ui/ProductCard';
 import { ProductsContext } from '../context/ProductsContext';
+import Seo from '../components/Seo';
+import { getCategorySEO } from '../seo/seoHelpers';
+
+const specialisedSEO = getCategorySEO({ path: '/specialised-crystals' });
 
 const SpecialisedCrystals = () => {
   const { products } = useContext(ProductsContext);
@@ -12,7 +16,9 @@ const SpecialisedCrystals = () => {
   const pastDrops = specialised.filter(p => (p.stock ?? 0) === 0 || p.active === false);
 
   return (
-    <Section className="bg-background pt-32 min-h-screen">
+    <>
+      <Seo {...specialisedSEO} />
+      <Section className="bg-background pt-32 min-h-screen">
       <Container>
         <div className="text-center mb-12">
           <span className="text-[10px] uppercase tracking-[0.3em] text-[#000000] font-bold block mb-4">Curated Combinations</span>
@@ -50,6 +56,7 @@ const SpecialisedCrystals = () => {
         )}
       </Container>
     </Section>
+    </>
   );
 };
 

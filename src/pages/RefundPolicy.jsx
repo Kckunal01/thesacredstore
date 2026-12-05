@@ -1,9 +1,20 @@
 import React from 'react';
 import Container from '../components/ui/Container';
+import Seo from '../components/Seo';
+import { getPageSEO } from '../seo/seoHelpers';
+import { BRAND_NAME } from '../config';
+
+const refundSEO = getPageSEO({
+  title: `Refund & Cancellation Policy | ${BRAND_NAME}`,
+  description: 'Learn about The Sacred Store replacement, cancellation, and refund policies for crystals, spiritual gifts, and consultation bookings.',
+  slug: '/refund-policy',
+});
 
 const RefundPolicy = () => {
   return (
-    <div className="bg-background min-h-screen pt-32 pb-24 border-b border-border">
+    <>
+      <Seo {...refundSEO} />
+      <div className="bg-background min-h-screen pt-32 pb-24 border-b border-border">
       <Container className="max-w-3xl mx-auto">
         <h1 className="text-4xl md:text-5xl font-display text-primary mb-6">
           <span className="half-gold">Refund & Cancellation Policy</span>
@@ -43,6 +54,7 @@ const RefundPolicy = () => {
         </div>
       </Container>
     </div>
+    </>
   );
 };
 

@@ -1,26 +1,58 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import React from 'react';
 import Container from '../components/ui/Container';
 import Section from '../components/ui/Section';
 import Button from '../components/ui/Button';
 import FAQSection from '../components/ui/FAQSection';
+import Seo from '../components/Seo';
+import { getPageSEO } from '../seo/seoHelpers';
+import { SITE_URL, BRAND_NAME } from '../config';
+
+const aboutSEO = getPageSEO({
+  title: `About Us — Ethically Sourced Crystals & Reiki Wisdom | ${BRAND_NAME}`,
+  description:
+    'Discover the story of The Sacred Store, founded by a certified Reiki master to offer ethically sourced, spiritually cleansed crystals and mindful tools.',
+  slug: '/aboutus',
+  jsonLd: [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+        { '@type': 'ListItem', position: 2, name: 'About Us', item: `${SITE_URL}/aboutus` },
+      ],
+    },
+  ],
+});
 
 const About = () => {
   return (
-    <div className="bg-background min-h-screen pt-20">
-      <Section>
-        <Container>
+    <>
+      <Seo {...aboutSEO} />
+      <div className="bg-background min-h-screen pt-20">
+        <Section>
+          <Container>
 
-          {/* Image & Text Split */}
-          <div className="flex flex-col lg:flex-row gap-8 lg:gap-12 items-center mb-32">
-            <div className="w-full lg:w-1/2 overflow-hidden rounded-lg border border-border" style={{ aspectRatio: '4 / 5' }}>
-              <img src="/assets/images/AboutUs.jpeg" alt="About Us" className="w-full h-full object-cover object-center" />
-            </div>
-            <div className="w-full lg:w-1/2 flex flex-col justify-center">
-              <span className="font-display text-2xl tracking-[0.15em] uppercase font-medium text-[#ffbd59] mb-4 block">THE FOUNDER</span>
-              <h3 className="text-4xl md:text-5xl font-display text-primary mb-6">
-                <span className="text-primary">Guided by Energy</span>
-              </h3>
+            {/* Image & Text Split */}
+            <div className="flex flex-col lg:flex-row gap-8 lg:gap-12 items-center mb-32">
+              <div className="w-full lg:w-1/2 overflow-hidden rounded-lg border border-border" style={{ aspectRatio: '4 / 5' }}>
+                <picture>
+                  <source srcSet="/assets/images/AboutUs.webp" type="image/webp" />
+                  <img
+                    src="/assets/images/AboutUs.jpeg"
+                    alt="The Sacred Store Founder — Ethically Sourced Crystals and Reiki Healing"
+                    width="800"
+                    height="1000"
+                    loading="eager"
+                    decoding="async"
+                    className="w-full h-full object-cover object-center"
+                  />
+                </picture>
+              </div>
+              <div className="w-full lg:w-1/2 flex flex-col justify-center">
+                <span className="font-display text-2xl tracking-[0.15em] uppercase font-medium text-[#ffbd59] mb-4 block">THE FOUNDER</span>
+                <h1 className="text-4xl md:text-5xl font-display text-primary mb-6">
+                  <span className="text-primary">Guided by Energy</span>
+                </h1>
               <p className="text-muted font-light leading-relaxed mb-6">
                 The Sacred Store was born from a deep connection to the Earth's energy, founded by a master Reiki healer dedicated to bringing authentic, potent healing into your everyday life.
               </p>
@@ -31,7 +63,7 @@ const About = () => {
                 We bridge the gap between ancient wisdom and modern living, ensuring that every tool you bring into your space is ethically sourced, spiritually cleansed, and ready to elevate your journey.
               </p>
               <div className="flex flex-col sm:flex-row gap-4">
-                <Button to="/shop-crystals" variant="primary">Explore Collection</Button>
+                <Button to="/shop/variety-crystals" variant="primary">Explore Collection</Button>
                 <Button to="/book-a-call" variant="secondary">Book Consultation</Button>
               </div>
             </div>
@@ -63,6 +95,7 @@ const About = () => {
 
       </Section>
     </div>
+    </>
   );
 };
 

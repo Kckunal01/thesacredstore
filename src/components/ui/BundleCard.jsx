@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { resolveProductImage } from '../../utils/productImageResolver';
+import { resolveProductImage, getResponsiveImageProps } from '../../utils/productImageResolver';
 
 const BundleCard = ({ bundle }) => {
   const navigate = useNavigate();
@@ -28,7 +28,8 @@ const BundleCard = ({ bundle }) => {
       {/* Cover image */}
       <div className="w-full sm:w-1/3 min-h-[120px] sm:min-h-0 relative overflow-hidden bg-background flex items-center justify-center">
         <img 
-          src={coverImage} 
+          {...getResponsiveImageProps(coverImage)}
+          sizes="(max-width: 640px) 100vw, 220px"
           alt={bundle.name} 
           loading="lazy"
           decoding="async"
@@ -67,7 +68,8 @@ const BundleCard = ({ bundle }) => {
               {productsToRender.map((p, idx) => (
                 <div key={idx} className="w-6 h-6 sm:w-8 sm:h-8 rounded-sm overflow-hidden border border-border/60 bg-background flex-shrink-0" title={p.name}>
                   <img 
-                    src={resolveProductImage(p)}
+                    {...getResponsiveImageProps(resolveProductImage(p))}
+                    sizes="32px"
                     alt={p.name} 
                     loading="lazy"
                     decoding="async"

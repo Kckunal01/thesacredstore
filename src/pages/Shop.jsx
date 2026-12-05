@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useMemo, useContext } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useLocation } from 'react-router-dom';
 import Container from '../components/ui/Container';
 import Section from '../components/ui/Section';
 import ProductCard from '../components/ui/ProductCard';
 import { ProductsContext } from '../context/ProductsContext';
 import { CANONICAL_TAXONOMY, matchesTaxonomy } from '../data/taxonomy';
 import Seo from '../components/Seo';
-import { getPageSEO } from '../seo/seoHelpers';
+import { getCategorySEO } from '../seo/seoHelpers';
 
 const SORT_OPTIONS = [
   { value: 'default', label: 'All' },
@@ -16,9 +16,10 @@ const SORT_OPTIONS = [
   { value: 'featured', label: 'Featured' },
 ];
 
-const Shop = ({ initialCategory = null, initialFilter = null, pageTitle = null, description = null }) => {
+const Shop = ({ initialCategory = null, initialFilter = null, pageTitle = null, description = null, canonicalPath = null }) => {
   const { products } = useContext(ProductsContext);
   const [searchParams, setSearchParams] = useSearchParams();
+  const location = useLocation();
 
   // Route-based category (if on dedicated category page) or query-param category
   const activeCategory = initialCategory || searchParams.get('category') || 'All';
@@ -64,7 +65,9 @@ const Shop = ({ initialCategory = null, initialFilter = null, pageTitle = null, 
         (p.category || '').toLowerCase().includes(q) ||
         (p.description || '').toLowerCase().includes(q) ||
         (p.effect || '').toLowerCase().includes(q) ||
-        (p.intentions || '').toLowerCase().includes(q)
+        (p.intentions || '').toLowerCase().includes(q) ||
+        (p.chakra || '').toLowerCase().includes(q) ||
+        (p.collection || '').toLowerCase().includes(q)
       );
       return list;
     }
@@ -127,10 +130,10 @@ const Shop = ({ initialCategory = null, initialFilter = null, pageTitle = null, 
     ? `${activeCategory}`
     : 'Shop Sacred Crystals & Jewelry');
 
-  const shopSEO = getPageSEO({
-    title: `${computedTitle} | The Sacred Store`,
-    description: description || 'Explore high-quality crystals, gemstones, jewelry, and sacred tools designed to elevate your energy.',
-    slug: '/shop',
+  const shopSEO = getCategorySEO({
+    path: canonicalPath || location.pathname,
+    subcategory: activeSubcategory,
+    searchQuery: querySearch,
   });
 
   return (

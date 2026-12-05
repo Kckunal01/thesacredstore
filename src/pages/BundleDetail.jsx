@@ -1,11 +1,13 @@
-import React, { useContext, useMemo } from 'react';
+import React, { useContext, useMemo, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { ProductsContext } from '../context/ProductsContext';
 import { CartContext } from '../context/CartContext';
 import { getDynamicBundles } from '../data/bundles';
 import Container from '../components/ui/Container';
 import Button from '../components/ui/Button';
-import { resolveProductImage } from '../utils/productImageResolver';
+import Seo from '../components/Seo';
+import { getBundleSEO, getPageSEO } from '../seo/seoHelpers';
+import { resolveProductImage, getResponsiveImageProps } from '../utils/productImageResolver';
 import { trackViewContent, trackAddToCart } from '../utils/metaPixel';
 
 const BundleDetail = () => {
@@ -32,29 +34,10 @@ const BundleDetail = () => {
     return { subtotal, finalPrice, savings, percent };
   }, [bundle]);
 
-  const coverImage = bundle?.imageUrl || bundle?.image_url || (includedProducts[0] ? resolveProductImage(includedProducts[0]) : '');
+  const coverImage = bundle ? resolveProductImage(bundle) || bundle.imageUrl || bundle.image_url || (includedProducts[0] ? resolveProductImage(includedProducts[0]) : '') : '';
 
-  // Loading state
-  if (loading) {
-    return (
-      <div className="py-24 text-center">
-        <p className="text-muted text-sm animate-pulse">Loading bundle…</p>
-      </div>
-    );
-  }
-
-  // Not found
-  if (!bundle) {
-    return (
-      <div className="py-24 text-center">
-        <p className="text-muted mb-4">Bundle not found.</p>
-        <Link to="/bundles" className="text-accent underline text-sm">Back to All Bundles</Link>
-      </div>
-    );
-  }
-
-  // Track Meta Pixel ViewContent event
-  React.useEffect(() => {
+  // Track Meta Pixel ViewContent event (placed unconditionally before early returns)
+  useEffect(() => {
     if (bundle && bundle.id) {
       trackViewContent({
         id: `bundle_${bundle.id}`,
@@ -64,6 +47,41 @@ const BundleDetail = () => {
       });
     }
   }, [bundle?.id, pricing.finalPrice]);
+
+  // Loading state
+  if (loading && !bundle) {
+    return (
+      <>
+        <Seo
+          {...getPageSEO({
+            title: 'Loading Bundle | The Sacred Store',
+            description: 'Loading curated crystal bundle details at The Sacred Store.',
+            slug: `/bundles/${slug}`,
+          })}
+        />
+        <div className="py-24 text-center">
+          <p className="text-muted text-sm animate-pulse">Loading bundle…</p>
+        </div>
+      </>
+    );
+  }
+
+  // Not found
+  if (!bundle) {
+    return (
+      <>
+        <Seo
+          title="Bundle Not Found | The Sacred Store"
+          description="The requested crystal bundle could not be found."
+          robots="noindex, nofollow"
+        />
+        <div className="py-24 text-center">
+          <h1 className="text-2xl font-display text-primary mb-3">Bundle not found.</h1>
+          <Link to="/bundles" className="text-accent underline text-sm">Back to All Bundles</Link>
+        </div>
+      </>
+    );
+  }
 
   const handleAddEntireBundle = () => {
     if (includedProducts.length === 0) return;
@@ -84,8 +102,12 @@ const BundleDetail = () => {
     navigate('/checkout');
   };
 
+  const bundleSEO = getBundleSEO(bundle, coverImage);
+
   return (
-    <div className="w-full bg-background min-h-screen py-12">
+    <>
+      <Seo {...bundleSEO} />
+      <div className="w-full bg-background min-h-screen py-12">
       <Container>
         <div className="mb-6">
           <Link to="/bundles" className="text-xs text-muted hover:text-accent transition-colors">
@@ -138,7 +160,7 @@ const BundleDetail = () => {
                       <div key={p.db_id || p.id} className="flex flex-col bg-surface border border-border p-3 rounded space-y-2">
                         <div className="flex items-center gap-4">
                           <div className="w-12 h-12 bg-background flex-shrink-0 rounded overflow-hidden">
-                            <img src={resolveProductImage(p)} alt={p.name} className="w-full h-full object-cover" />
+                            <img {...getResponsiveImageProps(resolveProductImage(p))} sizes="48px" alt={p.name} width="48" height="48" loading="lazy" className="w-full h-full object-cover" />
                           </div>
                           <div className="flex-grow min-w-0">
                             <h4 className="text-xs font-semibold text-primary truncate">{p.name}</h4>
@@ -197,6 +219,7 @@ const BundleDetail = () => {
         </div>
       </Container>
     </div>
+    </>
   );
 };
 

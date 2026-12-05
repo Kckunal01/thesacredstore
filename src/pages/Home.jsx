@@ -5,41 +5,11 @@ import ProductCard from '../components/ui/ProductCard';
 import { ProductsContext } from '../context/ProductsContext';
 import { getDynamicBundles } from '../data/bundles';
 import HeroCarousel from '../components/ui/HeroCarousel';
-import { getPageSEO } from '../seo/seoHelpers';
-import { SITE_URL } from '../config';
+import { getHomeSEO } from '../seo/seoHelpers';
 import Seo from '../components/Seo';
 import { Play, Pause, ArrowRight, ShieldCheck, Truck, Sparkles, Gift, Package, Flame, Volume2, VolumeX, Maximize } from 'lucide-react';
 
-const homeSEO = getPageSEO({
-  title: 'The Sacred Store – Premium Crystals & Spiritual Accessories',
-  description: 'Explore high‑quality crystals, gemstones, and curated spiritual tools designed to elevate your practice and space.',
-  slug: '/',
-});
-
-const organizationJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'Organization',
-  name: 'The Sacred Store',
-  url: SITE_URL,
-  logo: `${SITE_URL}/logo.png`,
-  sameAs: [
-    'https://www.facebook.com/thesacredstore',
-    'https://www.instagram.com/thesacredstore',
-  ],
-};
-
-const websiteJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'WebSite',
-  url: SITE_URL,
-  potentialAction: {
-    '@type': 'SearchAction',
-    target: `${SITE_URL}/search?q={search_term_string}`,
-    'query-input': 'required name=search_term_string',
-  },
-};
-
-const combinedJsonLd = { ...organizationJsonLd, ...websiteJsonLd };
+const homeSEO = getHomeSEO();
 
 const reelsData = [
   {
@@ -47,28 +17,28 @@ const reelsData = [
     title: 'Founder Story',
     badge: 'FOUNDER STORY',
     video: '/assets/videos/video1.mp4',
-    poster: '/assets/images/Carousel/Desktop/carousel 1.png',
+    poster: '/assets/images/Carousel/Desktop/carosuel 0.webp',
   },
   {
     id: 2,
     title: 'Recommendations',
     badge: 'RECOMMENDATIONS',
     video: '/assets/videos/video2.mp4',
-    poster: '/assets/images/Carousel/Desktop/carousel 2.png',
+    poster: '/assets/images/Carousel/Desktop/carousel 1.webp',
   },
   {
     id: 3,
     title: '3 Step Guide',
     badge: '3 STEP GUIDE',
     video: '/assets/videos/video3.mp4',
-    poster: '/assets/images/Carousel/Mobile/Carosuel 1.png',
+    poster: '/assets/images/Carousel/Mobile/Carosuel 1.webp',
   },
   {
     id: 4,
     title: 'FAQ',
     badge: 'FAQ',
     video: '/assets/videos/video4.mp4',
-    poster: '/assets/images/Carousel/Mobile/Carosuel 2.png',
+    poster: '/assets/images/Carousel/Mobile/Carosuel 2.webp',
   },
 ];
 
@@ -222,9 +192,12 @@ export default function Home() {
 
   return (
     <>
-      <Seo {...homeSEO} jsonLd={combinedJsonLd} />
+      <Seo {...homeSEO} />
 
       <div className="bg-[#FAF7F2] text-[#2B241C] min-h-screen pb-16 space-y-8 sm:space-y-12 overflow-x-hidden">
+        <h1 className="sr-only">
+          The Sacred Store — Curated Crystals, Spiritual Jewellery &amp; Meaningful Gifts
+        </h1>
 
         {/* ──────────────────────────────────────────────────────────
             SECTION 2: HERO / TOP ROLLING BANNER
@@ -328,10 +301,13 @@ export default function Home() {
             {/* Decorative Image Container */}
             <div className="relative w-full sm:w-72 h-44 sm:h-52 rounded-2xl overflow-hidden border border-[#D5BA93]/60 shadow-inner flex-shrink-0 bg-[#E8D4B5]">
               <img
-                src="/assets/images/Carousel/slide1.jpg"
+                src="/assets/images/HeroImage.webp"
                 alt="Festive Sacred Collection"
+                width="288"
+                height="208"
                 className="w-full h-full object-cover"
                 loading="lazy"
+                decoding="async"
                 onError={(e) => { e.target.onerror = null; e.target.src = '/assets/images/HeroImage.png'; }}
               />
             </div>
@@ -453,10 +429,13 @@ export default function Home() {
                       </span>
                     )}
                     <img
-                      src={bundle.imageUrl || '/assets/images/Carousel/slide2.jpg'}
+                      src={bundle.imageUrl || '/assets/images/Bundles/Abundance%20%26%20Growth%20Bundle-480.webp'}
                       alt={bundle.name}
+                      width="144"
+                      height="144"
                       className="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
                       loading="lazy"
+                      decoding="async"
                     />
                   </div>
 
@@ -622,7 +601,7 @@ export default function Home() {
 
           <div className="flex gap-4 overflow-x-auto pb-4 pt-1 snap-x snap-mandatory scrollbar-none -mx-4 px-4 sm:mx-0 sm:px-0">
             <Link
-              to="/blogs?id=1"
+              to="/blogs/which-crystal-for-anxiety-honest-guide"
               className="w-[270px] sm:w-[320px] flex-shrink-0 snap-start group bg-[#FFF9F2] border border-[#E8DFD3] rounded-2xl p-5 sm:p-6 hover:shadow-md hover:border-[#B89968] transition-all flex flex-col justify-between"
             >
               <div>
@@ -642,7 +621,7 @@ export default function Home() {
             </Link>
 
             <Link
-              to="/blogs?id=3"
+              to="/blogs/7-day-root-reset-grounding-guide"
               className="w-[270px] sm:w-[320px] flex-shrink-0 snap-start group bg-[#FFF9F2] border border-[#E8DFD3] rounded-2xl p-5 sm:p-6 hover:shadow-md hover:border-[#B89968] transition-all flex flex-col justify-between"
             >
               <div>
@@ -662,7 +641,7 @@ export default function Home() {
             </Link>
 
             <Link
-              to="/blogs?id=4"
+              to="/blogs/creating-your-sacred-space"
               className="w-[270px] sm:w-[320px] flex-shrink-0 snap-start group bg-[#FFF9F2] border border-[#E8DFD3] rounded-2xl p-5 sm:p-6 hover:shadow-md hover:border-[#B89968] transition-all flex flex-col justify-between"
             >
               <div>

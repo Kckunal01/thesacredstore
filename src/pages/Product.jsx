@@ -4,13 +4,13 @@ import Container from '../components/ui/Container';
 import Section from '../components/ui/Section';
 import Button from '../components/ui/Button';
 import { CartContext } from '../context/CartContext';
-import { Plus, Minus, X, Play } from 'lucide-react';
+import { Plus, Minus, X } from 'lucide-react';
 import { ProductsContext } from '../context/ProductsContext';
 import ProductRecommendations from '../components/ProductRecommendations';
-// Import necessary Supabase helpers
-// Supabase helpers are no longer needed for stock; keep only waitlist helpers
+import Seo from '../components/Seo';
+import { getProductSEO, getPageSEO } from '../seo/seoHelpers';
 import { checkStockRequestExists, createStockRequest } from '../lib/supabase';
-import { resolveProductImages, resolveProductImage } from '../utils/productImageResolver';
+import { resolveProductImages, getResponsiveImageProps } from '../utils/productImageResolver';
 import { trackViewContent, trackAddToCart } from '../utils/metaPixel';
 
 // Helper to generate slug from product name
@@ -30,7 +30,7 @@ function slugify(text) {
 const Product = () => {
   const { id } = useParams();
   const { cart, addToCart } = useContext(CartContext);
-  const { products } = useContext(ProductsContext);
+  const { products, loading: productsLoading } = useContext(ProductsContext);
   const [activeTab, setActiveTab] = useState('philosophy');
   const [added, setAdded] = useState(false);
   const [quantity, setQuantity] = useState(1);
@@ -126,15 +126,55 @@ const Product = () => {
     return { min: 5, max: 7 };
   };
 
+  useEffect(() => {
+    setSelectedImageIndex(0);
+  }, [id]);
+
+  if (!product && productsLoading) {
+    return (
+      <>
+        <Seo
+          {...getPageSEO({
+            title: 'Loading Crystal | The Sacred Store',
+            description: 'Loading product details from The Sacred Store.',
+            slug: `/product/${id}`,
+          })}
+        />
+        <Section className="min-h-[75vh] bg-background pt-32">
+          <Container>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20 animate-pulse">
+              <div className="lg:col-span-7 flex justify-center">
+                <div className="w-full max-w-md aspect-[3/4] bg-surface border border-border" />
+              </div>
+              <div className="lg:col-span-5 space-y-4">
+                <div className="h-3 w-24 bg-surface rounded" />
+                <div className="h-10 w-3/4 bg-surface rounded" />
+                <div className="h-6 w-32 bg-surface rounded" />
+                <div className="h-24 w-full bg-surface rounded" />
+              </div>
+            </div>
+          </Container>
+        </Section>
+      </>
+    );
+  }
+
   if (!product) {
     return (
-      <Section className="min-h-[70vh] flex items-center justify-center">
-        <Container className="text-center">
-          <h2 className="text-3xl font-display text-primary mb-4">Object Not Found</h2>
-          <p className="text-muted mb-8 font-light">The tool you are looking for does not exist or has been retired.</p>
-          <Button to="/shop-crystals" variant="primary">Return to Collection</Button>
-        </Container>
-      </Section>
+      <>
+        <Seo
+          title="Product Not Found | The Sacred Store"
+          description="The requested crystal or product could not be found at The Sacred Store."
+          robots="noindex, nofollow"
+        />
+        <Section className="min-h-[70vh] flex items-center justify-center">
+          <Container className="text-center">
+            <h1 className="text-3xl font-display text-primary mb-4">Object Not Found</h1>
+            <p className="text-muted mb-8 font-light">The tool you are looking for does not exist or has been retired.</p>
+            <Button to="/shop/variety-crystals" variant="primary">Return to Collection</Button>
+          </Container>
+        </Section>
+      </>
     );
   }
 
@@ -199,9 +239,12 @@ const Product = () => {
 
   const images = resolveProductImages(product);
   const mainImage = images[selectedImageIndex] || null;
+  const productSEO = getProductSEO(product);
 
   return (
-    <Section className="min-h-[85vh] bg-background pt-32">
+    <>
+      <Seo {...productSEO} />
+      <Section className="min-h-[85vh] bg-background pt-32">
       <Container>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20">
@@ -216,8 +259,8 @@ const Product = () => {
                 {mainImage ? (
                   <img
                     src={mainImage}
-                    alt={product.name}
-                    loading="eager" decoding="async" fetchpriority="high" width="100%" height="auto"
+                    alt={`${product.name} — ${product.category}`}
+                    loading="eager" decoding="async" fetchpriority="high" width="448" height="597"
                     className="w-full h-full object-contain p-2 transition-all duration-500"
                   />
                 ) : (
@@ -260,9 +303,10 @@ const Product = () => {
                         }`}
                     >
                       <img
-                        src={imgSrc}
+                        {...getResponsiveImageProps(imgSrc)}
+                        sizes="120px"
                         alt={`${product.name} view ${idx + 1}`}
-                        loading="lazy" decoding="async" width="100%" height="auto"
+                        loading="lazy" decoding="async" width="120" height="120"
                         className="w-full h-full object-contain p-1"
                       />
                     </button>
@@ -518,6 +562,7 @@ const Product = () => {
         </div>
       )}
     </Section>
+    </>
   );
 };
 

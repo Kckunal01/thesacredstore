@@ -2,7 +2,30 @@
 <html lang="en">
 
 <head>
-  <!-- Meta Pixel Code -->
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/png" href="/assets/images/thesacredstore logo.png" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>The Sacred Store | Crystals, Spiritual Jewellery &amp; Gifts</title>
+
+  <meta name="description"
+    content="Discover thoughtfully curated crystals, spiritual jewellery and meaningful gifts at The Sacred Store. Explore crystal bracelets, gemstones, home decor and more." />
+  <meta property="og:site_name" content="The Sacred Store" />
+
+  <!-- Preconnect to critical origins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+  <!-- Combined Google Fonts (Cormorant Garamond, Outfit, Alex Brush, Pinyon Script) -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Outfit:wght@300;400;500;600&family=Pinyon+Script&display=swap"
+    rel="stylesheet" />
+
+  <!-- Preload actual Slide 0 above-the-fold LCP hero image (WebP) -->
+  <link rel="preload" href="/assets/images/Carousel/Desktop/carosuel%200.webp" as="image" type="image/webp" media="(min-width: 768px)" fetchpriority="high" />
+  <link rel="preload" href="/assets/images/Carousel/Mobile/Carosuel%200.webp" as="image" type="image/webp" media="(max-width: 767px)" fetchpriority="high" />
+
+  <!-- Meta Pixel Code (non-blocking async load) -->
   <script>
     !function (f, b, e, v, n, t, s) {
       if (f.fbq) return; n = f.fbq = function () {
@@ -20,30 +43,6 @@
     fbq('track', 'PageView');
   </script>
   <!-- End Meta Pixel Code -->
-
-  <meta charset="UTF-8" />
-  <link rel="icon" type="image/png" href="/assets/images/thesacredstore logo.png" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-  <title>The Sacred Store — Make Space for Meaning</title>
-
-  <meta name="description"
-    content="Premium, ethically sourced energy tools and clear, honest room consultations. Designed for calmer minds and intentional living." />
-
-  <!-- Premium Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-  <link
-    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Outfit:wght@300;400;500;600&display=swap"
-    rel="stylesheet" />
-
-  <!-- Preload above-the-fold hero image for both desktop and mobile -->
-  <link rel="preload" href="/assets/images/Carousel/Desktop/carousel%201.png" as="image" media="(min-width: 768px)" />
-  <link rel="preload" href="/assets/images/Carousel/Mobile/Carosuel%201.png" as="image" media="(max-width: 767px)" />
-
-  <!-- Razorpay SDK -->
-  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 </head>
 
 <body class="bg-background text-primary antialiased">
@@ -51,7 +50,7 @@
   <!-- Meta Pixel noscript fallback -->
   <noscript>
     <img height="1" width="1" style="display:none"
-      src="https://www.facebook.com/tr?id=1063163623070070&ev=PageView&noscript=1" />
+      src="https://www.facebook.com/tr?id=1063163623070070&ev=PageView&noscript=1" alt="" />
   </noscript>
 
   <div id="root"></div>

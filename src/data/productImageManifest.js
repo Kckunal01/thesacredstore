@@ -12,9 +12,10 @@
 
 const BASE = '/assets/images';
 
-function entry(folder, filePrefix, ext = 'png') {
+function entry(folder, filePrefix, ext = 'webp') {
   return {
     thumbnail: `${BASE}/${folder}/${filePrefix} 1.${ext}`,
+    thumbnail480: `${BASE}/${folder}/${filePrefix} 1-480.${ext}`,
     gallery: [
       `${BASE}/${folder}/${filePrefix} 1.${ext}`,
       `${BASE}/${folder}/${filePrefix} 2.${ext}`,
@@ -24,8 +25,16 @@ function entry(folder, filePrefix, ext = 'png') {
 }
 
 // Shorthand when folder name and file prefix match
-function e(folder, ext = 'png') {
+function e(folder, ext = 'webp') {
   return entry(folder, folder, ext);
+}
+
+function bundleEntry(filePrefix) {
+  return {
+    thumbnail: `${BASE}/Bundles/${filePrefix}.webp`,
+    thumbnail480: `${BASE}/Bundles/${filePrefix}-480.webp`,
+    gallery: [`${BASE}/Bundles/${filePrefix}.webp`],
+  };
 }
 const productImageManifest = {
   // ── Rakhi Products ────────────────────────────────────────
@@ -109,6 +118,7 @@ const productImageManifest = {
   'Clear Quartz Crystal Pyramid':   e('Clear Quartz Crystal Pyramid'),
   'Clear Quartz Lamp':              e('Clear Quartz Lamp'),
   'Green Aventurine Crystal Pyramid': e('Green Aventurine Crystal Pyramid'),
+  'Pyrite Crystal Pyramid':           e('Pyrite Crystal Pyramid'),
   'Money Magnet Pyramid':           e('Money Magnet Pyramid'),
   'Selenite Charging Bowl':         e('Selenite Charging Bowl'),
   'Selenite Charging Plate':        e('Selenite Charging Plate'),
@@ -116,6 +126,11 @@ const productImageManifest = {
   'Selenite Tower':                 e('Selenite Tower'),
   'Singing Bowl':                   e('Singing Bowl'),
   'Jube Coin':                      e('Jube Coin'),
+
+  // ── Curated Bundles ────────────────────────────────────────
+  'Abundance & Growth Bundle':      bundleEntry('Abundance & Growth Bundle'),
+  'Energy Reset Bundle':            bundleEntry('Energy Reset Bundle'),
+  'Everyday Balance Bundle':        bundleEntry('Everyday Balance Bundle'),
 };
 
 // Build a case-insensitive lookup for fuzzy matching

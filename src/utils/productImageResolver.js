@@ -1,30 +1,22 @@
 /**
  * Centralized Product Image Resolver
- * 
+ *
  * Priority:
- * 1. DB fields (image_url, gallery_images, images) — actual uploaded/stored data
- * 2. Manifest lookup by name (legacy filesystem images)
- * 3. Placeholder fallback
- * 
- * NOTE: Slug-based convention (/product-images/{slug}/N.webp) is NOT used
- * because that directory does not exist. All real images are either:
- *   - Supabase Storage URLs (https://...)
- *   - Local manifest paths (/assets/images/...)
+ * 1. Custom Admin-uploaded DB URLs (non-backfill)
+ * 2. Local WebP Manifest lookup by product name (fast CDN WebP + 480w thumbnails)
+ * 3. Backfill DB fields (image_url, gallery_images, images)
+ * 4. Placeholder fallback
  */
 
 import { getProductImages } from '../data/productImageManifest';
 
-const DEFAULT_PLACEHOLDER = '/assets/images/placeholder.png';
+const DEFAULT_PLACEHOLDER = '/assets/images/placeholder.webp';
 
-/**
- * Resolves the product gallery images.
- * @param {Object} item - Product object with at least `name` or DB image fields.
- * @returns {string[]} Array of image URLs.
- */
-export function resolveProductImages(item) {
-  if (!item) return [DEFAULT_PLACEHOLDER];
+function isBackfillUrl(url) {
+  return typeof url === 'string' && url.includes('/storage/v1/object/public/product-images/backfill/');
+}
 
-  // 1. DB-provided images (highest priority — these are real uploaded URLs)
+function collectDbImages(item) {
   const dbImages = [];
   if (item.image_url && typeof item.image_url === 'string' && item.image_url.trim()) {
     dbImages.push(item.image_url.trim());
@@ -58,15 +50,30 @@ export function resolveProductImages(item) {
     });
   }
 
-  const uniqueDb = [...new Set(dbImages)];
-  if (uniqueDb.length > 0) return uniqueDb;
+  return [...new Set(dbImages)];
+}
 
-  // 2. Manifest lookup by name (legacy — /assets/images/ filesystem)
+/**
+ * Resolves the product gallery images.
+ * @param {Object} item - Product object with at least `name` or DB image fields.
+ * @returns {string[]} Array of image URLs.
+ */
+export function resolveProductImages(item) {
+  if (!item) return [DEFAULT_PLACEHOLDER];
+
+  const dbImages = collectDbImages(item);
+  const hasCustomUpload = dbImages.some(url => !isBackfillUrl(url) && !url.startsWith('/assets/images/'));
+
+  if (hasCustomUpload) {
+    return dbImages;
+  }
+
   const productName = (item.name || item.title || '').trim();
   const manifest = getProductImages(productName);
   if (manifest) return [...manifest.gallery];
 
-  // 3. Placeholder fallback
+  if (dbImages.length > 0) return dbImages;
+
   return [DEFAULT_PLACEHOLDER];
 }
 
@@ -78,17 +85,49 @@ export function resolveProductImages(item) {
 export function resolveProductImage(item) {
   if (!item) return DEFAULT_PLACEHOLDER;
 
-  // 1. DB image_url
-  if (item.image_url && typeof item.image_url === 'string' && item.image_url.trim()) {
+  if (
+    item.image_url &&
+    typeof item.image_url === 'string' &&
+    item.image_url.trim() &&
+    !isBackfillUrl(item.image_url) &&
+    !item.image_url.startsWith('/assets/images/')
+  ) {
     return item.image_url.trim();
   }
 
-  // 2. Manifest
   const productName = (item.name || item.title || '').trim();
   const manifest = getProductImages(productName);
   if (manifest) return manifest.thumbnail;
 
-  // 3. Fallback through full resolver
+  if (item.image_url && typeof item.image_url === 'string' && item.image_url.trim()) {
+    return item.image_url.trim();
+  }
+
   const images = resolveProductImages(item);
   return images[0] || DEFAULT_PLACEHOLDER;
+}
+
+/**
+ * Returns responsive srcSet + fallback src for local WebP product assets.
+ * @param {string} src - Resolved image URL.
+ * @returns {{ src: string, srcSet?: string }}
+ */
+export function getResponsiveImageProps(src) {
+  if (!src || typeof src !== 'string') {
+    return { src: DEFAULT_PLACEHOLDER };
+  }
+  if (
+    src.startsWith('/assets/images/') &&
+    src.endsWith('.webp') &&
+    !src.endsWith('-480.webp') &&
+    !src.endsWith('@2x.webp') &&
+    !src.endsWith('placeholder.webp')
+  ) {
+    const thumb480 = src.replace(/\.webp$/, '-480.webp');
+    return {
+      src: thumb480,
+      srcSet: `${encodeURI(thumb480)} 480w, ${encodeURI(src)} 1120w`,
+    };
+  }
+  return { src };
 }

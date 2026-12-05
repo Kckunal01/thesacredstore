@@ -5,6 +5,8 @@ import Section from '../components/ui/Section';
 import SectionHeader from '../components/ui/SectionHeader';
 import Button from '../components/ui/Button';
 import { getOrder } from '../services/orderTrackingService';
+import Seo from '../components/Seo';
+import { BRAND_NAME } from '../config';
 
 // ─── Display helpers ─────────────────────────────────────────────────────────
 
@@ -222,7 +224,13 @@ const TrackOrder = () => {
   };
 
   return (
-    <Section className="min-h-[80vh] bg-background flex flex-col justify-center">
+    <>
+      <Seo
+        title={`Track Your Order | ${BRAND_NAME}`}
+        description="Track your order status at The Sacred Store."
+        robots="noindex, nofollow"
+      />
+      <Section className="min-h-[80vh] bg-background flex flex-col justify-center">
       <Container>
         <SectionHeader
           title="Track Your Order"
@@ -269,6 +277,7 @@ const TrackOrder = () => {
         </div>
       </Container>
     </Section>
+    </>
   );
 };
 

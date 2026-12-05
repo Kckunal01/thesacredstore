@@ -3,6 +3,26 @@ import Container from '../components/ui/Container';
 import Section from '../components/ui/Section';
 import Button from '../components/ui/Button';
 import { useNavigate } from 'react-router-dom';
+import Seo from '../components/Seo';
+import { getPageSEO } from '../seo/seoHelpers';
+import { SITE_URL, BRAND_NAME } from '../config';
+
+const bookCallSEO = getPageSEO({
+  title: `Book a Crystal Consultation | ${BRAND_NAME}`,
+  description:
+    'Book a 10-minute private crystal consultation with certified Reiki practitioners at The Sacred Store for personalized gemstone recommendations.',
+  slug: '/book-a-call',
+  jsonLd: [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+        { '@type': 'ListItem', position: 2, name: 'Book Consultation', item: `${SITE_URL}/book-a-call` },
+      ],
+    },
+  ],
+});
 
 
 const loadRazorpayScript = () => {
@@ -158,7 +178,9 @@ const BookCall = () => {
   };
 
   return (
-    <div className="bg-background min-h-screen pt-20">
+    <>
+      <Seo {...bookCallSEO} />
+      <div className="bg-background min-h-screen pt-20">
       <Section className="border-b border-border">
         <Container>
           <div className="flex flex-col lg:flex-row gap-16 lg:gap-24">
@@ -204,7 +226,7 @@ const BookCall = () => {
                       </div>
                       <h3 className="text-3xl font-display text-primary mb-4">Request Received</h3>
                       <p className="text-muted mb-8">Your payment was successful. We will contact you shortly to confirm your consultation time.</p>
-                      <Button onClick={() => { navigate('/shop-jewellery'); window.location.reload(); }} variant="secondary">Explore more</Button>
+                      <Button onClick={() => { navigate('/shop/accessories'); }} variant="secondary">Explore more</Button>
                     </div>
                   ) : (
                     <form onSubmit={handleSubmit} className="space-y-6">
@@ -282,6 +304,7 @@ const BookCall = () => {
         </Container>
       </Section>
     </div>
+    </>
   );
 };
 

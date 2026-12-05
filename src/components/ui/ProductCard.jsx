@@ -4,6 +4,7 @@ import { ShoppingBag, Plus, Minus } from 'lucide-react';
 import { CartContext } from '../../context/CartContext';
 import { ProductsContext } from '../../context/ProductsContext';
 import { trackAddToCart } from '../../utils/metaPixel';
+import { getResponsiveImageProps } from '../../utils/productImageResolver';
 
 // Helper to generate slug from product name (matches server-side slug logic)
 const slugify = (text) => {
@@ -14,12 +15,13 @@ const slugify = (text) => {
     .replace(/(^-|-)$/g, '');
 };
 
-const ProductCard = ({ id, slug, name, price, originalPrice, category, stamp, images }) => {
+const ProductCard = ({ id, slug, name, price, originalPrice, category, stamp, images, eager = false }) => {
   const { products } = useContext(ProductsContext);
   const { cart, addToCart } = useContext(CartContext);
   const [quantity, setQuantity] = useState(1);
   const navigate = useNavigate();
   const mainImage = images && images.length > 0 ? images[0] : null;
+  const imgProps = mainImage ? getResponsiveImageProps(mainImage) : null;
   const discountPercentage = originalPrice && price < originalPrice ? Math.ceil(((originalPrice - price) / originalPrice) * 100) : 0;
 
   // Find if item is already in cart to check the 9-limit
@@ -62,16 +64,17 @@ const ProductCard = ({ id, slug, name, price, originalPrice, category, stamp, im
       <Link to={`/product/${slug || id}`} className="block flex-grow flex flex-col justify-between">
         {/* Image Container */}
         <div className="relative aspect-[4/5] overflow-hidden bg-[#FEFBF1] mb-2 sm:mb-4 border border-border">
-          {mainImage ? (
+          {mainImage && imgProps ? (
             <img
-              src={mainImage}
+              {...imgProps}
+              sizes="(max-width: 640px) 45vw, (max-width: 1024px) 30vw, 260px"
               alt={name}
-              loading="lazy"
+              loading={eager ? 'eager' : 'lazy'}
               decoding="async"
               width="240"
               height="300"
               className="w-full h-full object-contain transition-transform duration-700 ease-out group-hover:scale-105 p-1"
-              onError={(e) => { e.target.onerror = null; e.target.src = '/assets/images/placeholder.png'; }}
+              onError={(e) => { e.target.onerror = null; e.target.srcset = ''; e.target.src = '/assets/images/placeholder.webp'; }}
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center text-muted text-xs uppercase tracking-widest font-semibold">
